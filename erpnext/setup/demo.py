@@ -90,7 +90,7 @@ def process_masters():
 
 
 def create_demo_record(doctype):
-	frappe.get_doc(doctype).insert(ignore_permissions=True)
+	frappe.get_doc(doctype).insert(ignore_permissions=True, ignore_links=True)
 
 
 def make_transactions(company):
