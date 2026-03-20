@@ -28,6 +28,7 @@ from erpnext.manufacturing.doctype.blanket_order.blanket_order import (
 )
 from erpnext.manufacturing.doctype.production_plan.production_plan import (
 	get_items_for_material_requests,
+	get_sales_orders,
 )
 from erpnext.selling.doctype.customer.customer import check_credit_limit
 from erpnext.setup.doctype.item_group.item_group import get_item_group_defaults
@@ -1811,6 +1812,33 @@ def make_work_orders(items: str, sales_order: str, company: str, project: str | 
 		out.append(work_order)
 
 	return [p.name for p in out]
+
+
+@frappe.whitelist()
+def make_production_plan(source_name: str, target_doc: str | Document | None = None):
+	so = frappe.get_doc("Sales Order", source_name)
+
+	pp = frappe.new_doc("Production Plan")
+	pp.company = so.company
+	pp.get_items_from = "Sales Order"
+	pp.posting_date = nowdate()
+
+	open_so = [data.name for data in get_sales_orders(pp)]
+	if so.name not in open_so:
+		frappe.throw(_("Sales Order {0} is not available for production").format(so.name))
+
+	pp.append(
+		"sales_orders",
+		{
+			"sales_order": so.name,
+			"sales_order_date": so.transaction_date,
+			"customer": so.customer,
+			"grand_total": so.base_grand_total,
+		},
+	)
+	pp.get_items()
+
+	return pp
 
 
 @frappe.whitelist()
