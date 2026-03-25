@@ -523,9 +523,17 @@ class PickList(TransactionBase):
 		picked_items_details = self.get_picked_items_details(items)
 		self.item_location_map = frappe._dict()
 
+		root_warehouse = frappe.db.get_value(
+			"Warehouse", {"company": self.company, "parent_warehouse": ["IS", "NOT SET"], "is_group": 1}
+		)
+
 		from_warehouses = [self.parent_warehouse] if self.parent_warehouse else []
-		if self.parent_warehouse:
-			from_warehouses.extend(get_descendants_of("Warehouse", self.parent_warehouse))
+
+		if self.work_order:
+			from_warehouses = [root_warehouse]
+
+		if from_warehouses:
+			from_warehouses.extend(get_descendants_of("Warehouse", from_warehouses[0]))
 
 		item_warehouse_dict = frappe._dict()
 		if self.work_order:
@@ -555,7 +563,7 @@ class PickList(TransactionBase):
 			item_code = item_doc.item_code
 
 			if self.work_order and item_warehouse_dict.get(item_code):
-				from_warehouses = [item_warehouse_dict.get(item_code)]
+				from_warehouses.insert(0, item_warehouse_dict.get(item_code))
 
 			self.item_location_map.setdefault(
 				item_code,
