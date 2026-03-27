@@ -180,12 +180,17 @@ class TestLandedCostVoucher(ERPNextTestSuite):
 		self.assertEqual(last_sle_after_landed_cost.stock_value - last_sle.stock_value, 50.0)
 
 	def test_lcv_validates_company(self):
+		from erpnext import is_perpetual_inventory_enabled
 		from erpnext.stock.doctype.landed_cost_voucher.landed_cost_voucher import (
 			IncorrectCompanyValidationError,
 		)
 
 		company_a = "_Test Company"
 		company_b = "_Test Company with perpetual inventory"
+
+		epi = is_perpetual_inventory_enabled(company_a)
+		frappe.db.set_value("Company", company_a, "enable_perpetual_inventory", 1)
+		frappe.clear_cache()
 
 		pr = make_purchase_receipt(
 			company=company_a,
@@ -211,6 +216,9 @@ class TestLandedCostVoucher(ERPNextTestSuite):
 		lcv.save()
 		distribute_landed_cost_on_items(lcv)
 		lcv.submit()
+
+		frappe.db.set_value("Company", company_a, "enable_perpetual_inventory", epi)
+		frappe.clear_cache()
 
 	def test_landed_cost_voucher_for_zero_purchase_rate(self):
 		"Test impact of LCV on future stock balances."
