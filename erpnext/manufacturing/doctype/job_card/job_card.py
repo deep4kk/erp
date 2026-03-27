@@ -793,7 +793,16 @@ class JobCard(Document):
 		bom_inspection_required = frappe.db.get_value(
 			"BOM", self.semi_fg_bom or self.bom_no, "inspection_required"
 		)
-		if bom_inspection_required:
+
+		work_order_bom = frappe.db.get_value("Work Order", self.work_order, "bom_no")
+
+		operation_inspection_required = frappe.db.get_value(
+			"BOM Operation",
+			{"operation": self.operation, "parent": work_order_bom},
+			"quality_inspection_required",
+		)
+
+		if bom_inspection_required and operation_inspection_required:
 			if not self.quality_inspection:
 				frappe.throw(
 					_(
