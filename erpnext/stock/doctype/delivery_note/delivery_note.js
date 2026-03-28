@@ -169,9 +169,24 @@ erpnext.stock.DeliveryNoteController = class DeliveryNoteController extends (
 						},
 						source_doctype: "Sales Order",
 						target: me.frm,
-						setters: {
-							customer: me.frm.doc.customer,
-						},
+						setters: [
+							{
+								fieldname: "customer",
+                            	default: me.frm.doc.customer,
+                            	label: __("Customer"),
+                               	fieldtype: "Link",
+                               	options: "Customer",
+                               	reqd: 1,
+                               	read_only: 1,
+                           },
+                           {
+                               	fieldname: "customer_name",
+                               	default: me.frm.doc.customer_name,
+                               	label: __("Customer Name"),
+                               	fieldtype: "Data",
+                               	read_only: 1,
+                           },
+						],
 						get_query_filters: {
 							docstatus: 1,
 							status: ["not in", ["Closed", "On Hold"]],
